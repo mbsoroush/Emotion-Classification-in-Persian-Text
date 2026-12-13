@@ -11,3 +11,6 @@ models/*
 *.csv
 
 .vscode/
+
+# local configuration (copy .env.example to .env)
+.env

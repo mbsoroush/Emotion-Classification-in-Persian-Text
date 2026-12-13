@@ -2,7 +2,6 @@
 import hashlib
 import json
 import logging
-import os
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -51,9 +50,9 @@ def read_metrics(path: Path) -> dict:
     return reduce_metrics(read_metrics_file(path))
 
 
-def load_default_predictor(models_dir: Optional[str] = None, max_len: int = 128,
+def load_default_predictor(models_dir: str = "models", max_len: int = 128,
                            backend_factory: Optional[Callable] = None) -> EmotionPredictor:
-    root = Path(models_dir or os.getenv("MODELS_DIR", "models"))
+    root = Path(models_dir)
     factory = backend_factory or _hf_backend
     backends = {}
     for key, sub in MODEL_DIRS.items():

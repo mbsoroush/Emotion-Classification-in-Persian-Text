@@ -2,6 +2,7 @@
 from fastapi.testclient import TestClient
 
 from app.core import EmotionPredictor
+from app.dependencies import get_predictor
 from app.main import create_app
 from tests.fakes import FakeBackend
 
@@ -87,3 +88,10 @@ def test_web_page_is_served():
         response = client.get("/")
         assert response.status_code == 200 and 'dir="rtl"' in response.text
         assert client.get("/static/app.js").status_code == 200
+
+
+def test_predictor_dependency_can_be_overridden():
+    app = create_app(EmotionPredictor({}, MODES, lambda t: t.strip()))        # no models: /health would be 503
+    app.dependency_overrides[get_predictor] = lambda: EmotionPredictor(full_backends(), MODES, lambda t: t.strip())
+    with TestClient(app) as client:
+        assert client.get("/health").status_code == 200
