@@ -1,5 +1,4 @@
 import re
-
 import unicodedata
 
 # 1) letter forms: map Arabic code points that Persian keyboards/phones sometimes produce to the Persian ones

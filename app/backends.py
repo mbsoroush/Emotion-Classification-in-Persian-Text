@@ -1,6 +1,6 @@
 """The real model backend. torch and transformers are imported lazily, so the rest of the package
 (and its tests) work without them."""
-from typing import List, Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -17,7 +17,7 @@ class HFBackend:
         self.tokenizer = AutoTokenizer.from_pretrained(path)
         self.model = AutoModelForSequenceClassification.from_pretrained(path).eval()
         id2label = self.model.config.id2label
-        self.labels: List[str] = [name for _, name in sorted(((int(i), n) for i, n in id2label.items()))]
+        self.labels: list[str] = [name for _, name in sorted(((int(i), n) for i, n in id2label.items()))]
 
     def predict_proba(self, texts: Sequence[str]) -> np.ndarray:
         torch = self._torch

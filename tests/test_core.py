@@ -1,6 +1,6 @@
 import pytest
-
 from app.core import EmotionPredictor, EmptyAfterPreprocessing, ModeNotAvailable
+
 from tests.fakes import FakeBackend
 
 LABELS = ["ANGRY", "FEAR", "HAPPY", "HATE", "OTHER", "SAD", "SURPRISE"]

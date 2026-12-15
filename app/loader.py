@@ -2,8 +2,8 @@
 import hashlib
 import json
 import logging
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, Optional
 
 from .core import EmotionPredictor
 from .preprocess import preprocess
@@ -51,7 +51,7 @@ def read_metrics(path: Path) -> dict:
 
 
 def load_default_predictor(models_dir: str = "models", max_len: int = 128,
-                           backend_factory: Optional[Callable] = None) -> EmotionPredictor:
+                           backend_factory: Callable | None = None) -> EmotionPredictor:
     root = Path(models_dir)
     factory = backend_factory or _hf_backend
     backends = {}

@@ -1,8 +1,7 @@
 """Settings tests: they need pydantic-settings but no torch and no model weights."""
 import pytest
-from pydantic import ValidationError
-
 from app.config import Settings
+from pydantic import ValidationError
 
 NAMES = ("MODELS_DIR", "MAX_LEN", "LOG_LEVEL")
 

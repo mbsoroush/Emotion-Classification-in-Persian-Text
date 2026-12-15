@@ -76,7 +76,7 @@ uvicorn app.main:app --port 8000
 Example request:
 
 ```bash
-curl -X POST http://localhost:8000/predict \
+curl -X POST http://localhost:8000/v1/predict \
   -H "Content-Type: application/json" \
   -d '{"text": "امروز قبول شدم، خیلی خوشحالم!", "mode": "fast"}'
 ```
@@ -86,13 +86,15 @@ curl -X POST http://localhost:8000/predict \
 | Endpoint | Purpose |
 |---|---|
 | `GET /` | the web page (right-to-left, results update while you type) |
-| `POST /predict` | `{"text": str, "mode": "fast" or "accurate"}` returns the label, the confidence, all seven probabilities, the preprocessed text and the latency |
-| `POST /predict/batch` | the same for up to 32 texts |
+| `POST /v1/predict` | `{"text": str, "mode": "fast" or "accurate"}` returns the label, the confidence, all seven probabilities, the preprocessed text and the latency |
+| `POST /v1/predict/batch` | the same for up to 32 texts |
 | `GET /health` | 200 when at least the fast mode is available, 503 otherwise (used by the Docker health check) |
-| `GET /model-info` | modes, labels, maximum length and, if `models/test_metrics.json` exists, the measured test results |
+| `GET /v1/model-info` | modes, labels, maximum length and, if `models/test_metrics.json` exists, the measured test results |
 
 Texts are limited to 2,000 characters (the models read at most 128 tokens). A text that has no content left after
 preprocessing (for example only a URL) is rejected with 422. A mode whose model is not loaded answers 503.
+
+The API is versioned under `/v1`; the old paths (`/predict`, `/predict/batch`, `/model-info`) still work and are marked deprecated in `/docs`. Every error has the same shape: `{"error": {"code": "validation_error", "message": "...", "fields": [...]}}`. Error bodies never repeat the text you sent.
 
 ## Design decisions
 

@@ -19,7 +19,7 @@ SAMPLES = [
 
 def call(url: str, text: str, mode: str) -> float:
     data = json.dumps({"text": text, "mode": mode}).encode("utf-8")
-    request = urllib.request.Request(url + "/predict", data=data, headers={"Content-Type": "application/json"})
+    request = urllib.request.Request(url + "/v1/predict", data=data, headers={"Content-Type": "application/json"})
     start = time.perf_counter()
     urllib.request.urlopen(request, timeout=120).read()
     return 1000 * (time.perf_counter() - start)

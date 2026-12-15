@@ -28,8 +28,9 @@
     };
   }
   function errorText(body, status) {
-    if (body && typeof body.detail === "string") return body.detail;
-    if (body && Array.isArray(body.detail) && body.detail.length) return body.detail.map(function (d) { return d.msg; }).join("; ");
+    const error = body && body.error;
+    if (error && Array.isArray(error.fields) && error.fields.length) return error.fields.map(function (f) { return f.message; }).join("; ");
+    if (error && typeof error.message === "string") return error.message;
     return "HTTP " + status;
   }
 
@@ -101,7 +102,7 @@
     controller = new AbortController();
     setStatus("در حال تحلیل… / Analysing…");
     try {
-      const response = await fetch("/predict", {
+      const response = await fetch("/v1/predict", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: text, mode: currentMode() }), signal: controller.signal,
       });
@@ -142,7 +143,7 @@
   });
 
   // model information: disable a mode whose model is not loaded, show the measured test results
-  fetch("/model-info").then(function (r) { return r.json(); }).then(function (info) {
+  fetch("/v1/model-info").then(function (r) { return r.json(); }).then(function (info) {
     if (info.modes && info.modes.accurate && !info.modes.accurate.available) {
       accurateEl.disabled = true;
       accurateEl.title = "this mode needs a model that is not loaded";
