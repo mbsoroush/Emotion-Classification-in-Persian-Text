@@ -3,7 +3,6 @@ import tempfile
 from pathlib import Path
 
 from app.loader import load_default_predictor, read_metrics
-
 from tests.fakes import FakeBackend
 
 LABELS = ["ANGRY", "FEAR", "HAPPY", "HATE", "OTHER", "SAD", "SURPRISE"]

@@ -4,7 +4,7 @@ A *backend* turns preprocessed texts into class probabilities. A *mode* is a lis
 probabilities are averaged. Keeping this layer free of torch makes it testable without model weights.
 """
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
@@ -23,7 +23,7 @@ class EmotionPredictor:
         backends: Mapping[str, object],
         modes: Mapping[str, Sequence[str]],
         preprocess: Callable[[str], str],
-        metrics: Mapping[str, dict] | None = None,
+        metrics: Optional[Mapping[str, dict]] = None,
         max_len: int = 128,
     ):
         self.backends = dict(backends)
@@ -36,10 +36,10 @@ class EmotionPredictor:
         label_orders = {tuple(b.labels) for b in self.backends.values()}
         if len(label_orders) > 1:
             raise ValueError("the loaded models disagree on the label order")
-        self.labels: list[str] = list(next(iter(label_orders))) if label_orders else []
+        self.labels: List[str] = list(next(iter(label_orders))) if label_orders else []
 
     # ------------------------------------------------------------------ state
-    def available_modes(self) -> list[str]:
+    def available_modes(self) -> List[str]:
         return [m for m, keys in self.modes.items() if keys and all(k in self.backends for k in keys)]
 
     @property
@@ -57,7 +57,7 @@ class EmotionPredictor:
         }
 
     # ------------------------------------------------------------- prediction
-    def predict(self, texts: Sequence[str], mode: str = "fast") -> list[dict]:
+    def predict(self, texts: Sequence[str], mode: str = "fast") -> List[dict]:
         if mode not in self.available_modes():
             raise ModeNotAvailable(mode)
         processed = [self.preprocess(t) for t in texts]
