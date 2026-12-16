@@ -42,6 +42,7 @@ def test_access_log_has_one_line_per_request_and_never_the_text(caplog):
     assert len(lines) == 1
     line = lines[0]
     assert (line.method, line.path, line.status) == ("POST", "/v1/predict", 200)
+    assert line.getMessage().startswith("POST /v1/predict 200 ")      # readable in the text format too
     assert line.request_id == response.headers["X-Request-ID"] and line.duration_ms >= 0
     assert SECRET not in caplog.text
 

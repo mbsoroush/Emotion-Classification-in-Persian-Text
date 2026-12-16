@@ -1,5 +1,6 @@
 """FastAPI application: JSON API plus a small right-to-left web page."""
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -13,9 +14,11 @@ from .core import EmotionPredictor
 from .errors import register_error_handlers
 from .loader import load_default_predictor
 from .logging_config import configure_logging
-from .middleware import RequestContextMiddleware
+from .metrics import Metrics
+from .middleware import RequestContextMiddleware, known_paths
 from .routers.api import router as api_router
 from .routers.health import router as health_router
+from .routers.metrics import router as metrics_router
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -25,6 +28,7 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
 
     settings = get_settings()
     configure_logging(settings.log_level, settings.log_format)
+    metrics = Metrics(__version__, settings.git_commit)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -34,8 +38,8 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
 
     app = FastAPI(title="Persian emotion classification API", version=__version__, lifespan=lifespan,
                   description="Seven-class emotion classification of short Persian texts. Request texts are not logged.")
-    app.add_middleware(GZipMiddleware, minimum_size=1000)      # added first = inner
-    app.add_middleware(RequestContextMiddleware)               # added last = outermost: it sees every request
+    app.state.metrics = metrics
+    app.state.started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/", include_in_schema=False)
@@ -43,9 +47,13 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
         return FileResponse(STATIC_DIR / "index.html")
 
     app.include_router(health_router)
+    app.include_router(metrics_router)
     app.include_router(api_router, prefix="/v1")
     app.include_router(api_router, deprecated=True)       # the same endpoints at the old paths, shown as deprecated
     register_error_handlers(app)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)      # added first = inner
+    app.add_middleware(RequestContextMiddleware, metrics=metrics,
+                       known_paths=known_paths(app))           # added last = outermost: it sees every request
 
     return app
 
