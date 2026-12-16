@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Every setting has a default, so the app starts without any configuration.
 
-    Environment variable names are the field names in capitals: MODELS_DIR, MAX_LEN, LOG_LEVEL.
+    Environment variable names are the field names in capitals: MODELS_DIR, MAX_LEN, LOG_LEVEL, LOG_FORMAT.
     A wrong value (for example MAX_LEN=abc) stops the start-up with a clear error.
     """
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     models_dir: str = Field("models", description="folder with the fine-tuned models (fabert, tooka_large)")
     max_len: int = Field(128, ge=8, le=512, description="maximum number of tokens the models read")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["text", "json"] = "text"
 
 
 @lru_cache
