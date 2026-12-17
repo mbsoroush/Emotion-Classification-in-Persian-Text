@@ -1,4 +1,4 @@
-# Emotion Classification in Persian Text
+# 💬 Emotion Classification in Persian Text
 
 Fine-tuned transformer models that assign one of seven emotion labels (`ANGRY, FEAR, HAPPY, HATE, OTHER, SAD, SURPRISE`)
 to a short, mostly informal Persian text, served as a **real-time API with a small web page**.
@@ -157,3 +157,7 @@ notebooks/      the training and evaluation notebook
   documented here. Do not redistribute it without checking them.
 * **Pre-trained base models**: FaBERT (`sbunlp/fabert`), TookaBERT-Large (`PartAI/TookaBERT-Large`) and ParsBERT
   (`HooshvareLab/bert-base-parsbert-uncased`) have their own licenses. Check them before redistributing fine-tuned weights.
+
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). See the [LICENSE](LICENSE) file for details.
