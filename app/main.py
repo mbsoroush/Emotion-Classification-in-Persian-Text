@@ -1,4 +1,5 @@
 """FastAPI application: JSON API plus a small right-to-left web page."""
+import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +22,15 @@ from .routers.health import router as health_router
 from .routers.metrics import router as metrics_router
 
 STATIC_DIR = Path(__file__).parent / "static"
+log = logging.getLogger("app")
+
+
+def warm_up(predictor: EmotionPredictor) -> None:
+    """A failed warm-up must not stop the service: it only means the first request is slower."""
+    try:
+        log.info("warm-up done in %.1f s", predictor.warm_up())
+    except Exception:
+        log.exception("warm-up failed; the first request will be slower")
 
 DESCRIPTION = """
 Classifies short Persian texts into seven emotions: ANGRY, FEAR, HAPPY, HATE, OTHER, SAD, SURPRISE.
@@ -46,8 +56,12 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.predictor = (predictor if predictor is not None
-                               else load_default_predictor(settings.models_dir, settings.max_len))
+        if predictor is not None:                       # an injected predictor (tests) is used as it is
+            app.state.predictor = predictor
+        else:
+            app.state.predictor = load_default_predictor(settings.models_dir, settings.max_len)
+            if settings.warm_up:
+                warm_up(app.state.predictor)
         yield
 
     app = FastAPI(

@@ -4,6 +4,7 @@ A *backend* turns preprocessed texts into class probabilities. A *mode* is a lis
 probabilities are averaged. Keeping this layer free of torch makes it testable without model weights.
 """
 import threading
+import time
 from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
@@ -57,6 +58,14 @@ class EmotionPredictor:
             "test_metrics": self.metrics or None,
             **self.extra_info,
         }
+
+    def warm_up(self) -> float:
+        """One short prediction per available mode, so the first real request does not pay the one-time
+        start-up cost of the models. Returns the seconds it took."""
+        start = time.perf_counter()
+        for mode in self.available_modes():
+            self.predict(["سلام"], mode)
+        return time.perf_counter() - start
 
     # ------------------------------------------------------------- prediction
     def predict(self, texts: Sequence[str], mode: str = "fast") -> List[dict]:

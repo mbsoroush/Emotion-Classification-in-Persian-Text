@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     max_len: int = Field(128, ge=8, le=512, description="maximum number of tokens the models read")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["text", "json"] = "text"
+    warm_up: bool = Field(True, description="run one prediction per mode at start-up so the first request is fast")
     git_commit: str = Field("unknown", description="commit this build comes from (set by the build, shown in /v1/model-info)")
 
 
