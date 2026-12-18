@@ -22,6 +22,20 @@ from .routers.metrics import router as metrics_router
 
 STATIC_DIR = Path(__file__).parent / "static"
 
+DESCRIPTION = """
+Classifies short Persian texts into seven emotions: ANGRY, FEAR, HAPPY, HATE, OTHER, SAD, SURPRISE.
+
+* **fast** mode uses FaBERT; **accurate** mode averages FaBERT and TookaBERT-Large.
+* Request texts are never logged or stored.
+* Every response has an `X-Request-ID` header; errors share one format and carry the same ID.
+* The API is versioned under `/v1`; the unversioned paths are deprecated aliases.
+"""
+
+TAGS = [
+    {"name": "prediction", "description": "Classify one text or a batch of texts."},
+    {"name": "service", "description": "Health probes and version information."},
+]
+
 
 def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
     """`predictor` can be injected (tests use a fake one); otherwise the models are loaded at start-up."""
@@ -36,8 +50,12 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
                                else load_default_predictor(settings.models_dir, settings.max_len))
         yield
 
-    app = FastAPI(title="Persian emotion classification API", version=__version__, lifespan=lifespan,
-                  description="Seven-class emotion classification of short Persian texts. Request texts are not logged.")
+    app = FastAPI(
+        title="Persian emotion classification API", version=__version__, lifespan=lifespan,
+        summary="Seven-class emotion classification of short Persian texts.",
+        description=DESCRIPTION, openapi_tags=TAGS,
+        contact={"name": "mbsoroush", "url": "https://github.com/mbsoroush/Emotion-Classification-in-Persian-Text"},
+        license_info={"name": "GPL-3.0", "url": "https://www.gnu.org/licenses/gpl-3.0.html"})
     app.state.metrics = metrics
     app.state.started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

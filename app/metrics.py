@@ -20,6 +20,7 @@ class Metrics:
                                          ["method", "route"], buckets=TIME_BUCKETS, registry=r)
         self.predictions = Counter("emotion_predictions", "Predictions by mode and predicted class",
                                    ["mode", "label"], registry=r)
+        self.warnings = Counter("emotion_input_warnings", "Advisory notices given for input texts", ["code"], registry=r)
         self.confidence = Histogram("emotion_confidence", "Probability of the predicted class",
                                     ["mode"], buckets=CONFIDENCE_BUCKETS, registry=r)
         self.predict_seconds = Histogram("emotion_predict_seconds",
@@ -37,6 +38,8 @@ class Metrics:
         for result in results:
             self.predictions.labels(mode, result["label"]).inc()
             self.confidence.labels(mode).observe(result["confidence"])
+            for code in result.get("warnings", []):
+                self.warnings.labels(code).inc()
 
     def render(self) -> bytes:
         return generate_latest(self.registry)

@@ -8,6 +8,8 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
+from . import guards
+
 
 class ModeNotAvailable(Exception):
     """The requested mode needs a model that is not loaded."""
@@ -65,8 +67,9 @@ class EmotionPredictor:
             raise EmptyAfterPreprocessing("the text has no content left after preprocessing")
         with self._lock:
             probs = np.mean([self.backends[k].predict_proba(processed) for k in self.modes[mode]], axis=0)
+            truncated = self._truncated(processed, mode)      # inside the lock: fast tokenizers are not safe to share
         results = []
-        for text, row in zip(processed, probs):
+        for text, row, cut in zip(processed, probs, truncated):
             best = int(np.argmax(row))
             results.append({
                 "label": self.labels[best],
@@ -74,5 +77,14 @@ class EmotionPredictor:
                 "probabilities": {label: float(p) for label, p in zip(self.labels, row)},
                 "processed_text": text,
                 "mode": mode,
+                "warnings": guards.input_warnings(text, truncated=cut),
             })
         return results
+
+    def _truncated(self, texts: Sequence[str], mode: str) -> List[bool]:
+        flags = [False] * len(texts)
+        for key in self.modes[mode]:
+            check = getattr(self.backends[key], "would_truncate", None)     # backends without it never report
+            if check is not None:
+                flags = [flag or check(text) for flag, text in zip(flags, texts)]
+        return flags

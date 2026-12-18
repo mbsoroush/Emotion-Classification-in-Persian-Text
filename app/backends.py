@@ -26,3 +26,7 @@ class HFBackend:
         with torch.inference_mode():
             logits = self.model(**inputs).logits
         return torch.softmax(logits.float(), dim=-1).cpu().numpy()
+
+    def would_truncate(self, text: str) -> bool:
+        """True when the text is longer than max_len tokens (the end would be ignored). Call it under the model lock."""
+        return len(self.tokenizer(text, truncation=False)["input_ids"]) > self.max_len

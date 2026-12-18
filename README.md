@@ -96,7 +96,7 @@ curl -X POST http://localhost:8000/v1/predict \
 | Endpoint | Purpose |
 |---|---|
 | `GET /` | the web page (right-to-left, results update while you type) |
-| `POST /v1/predict` | `{"text": str, "mode": "fast" or "accurate"}` returns the label, the confidence, all seven probabilities, the preprocessed text and the latency |
+| `POST /v1/predict` | `{"text": str, "mode": "fast" or "accurate"}` returns the label, the confidence, all seven probabilities, the preprocessed text, `warnings` and the latency |
 | `POST /v1/predict/batch` | the same for up to 32 texts |
 | `GET /livez` | 200 while the process is alive (does not look at the models) |
 | `GET /readyz` | 200 when at least the fast mode is available, 503 otherwise; `GET /health` is the same (used by the Docker health check) |
@@ -107,6 +107,8 @@ Texts are limited to 2,000 characters (the models read at most 128 tokens). A te
 preprocessing (for example only a URL) is rejected with 422. A mode whose model is not loaded answers 503.
 
 The API is versioned under `/v1`; the old paths (`/predict`, `/predict/batch`, `/model-info`) still work and are marked deprecated in `/docs`. Every error has the same shape: `{"error": {"code": "validation_error", "message": "...", "fields": [...]}}`. Error bodies never repeat the text you sent.
+
+Every prediction has a `warnings` list with advice, never an error: `not_persian` (the text is mostly not Persian) and `truncated` (the text is longer than the models read, 128 tokens by default, so its end was ignored). The text is still classified.
 
 Every response carries an `X-Request-ID` header (also inside error bodies) and a `Server-Timing` header, and the same ID is in the logs. Set `LOG_FORMAT=json` for one JSON object per log line. Request texts are never logged and never appear in `/metrics`.
 

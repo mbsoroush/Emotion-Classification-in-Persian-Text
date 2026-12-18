@@ -17,3 +17,10 @@ class FakeBackend:
         row = np.full(k, (1 - self.strength) / (k - 1))
         row[self.labels.index(self.favourite)] = self.strength
         return np.tile(row, (len(texts), 1))
+
+
+class LongTextBackend(FakeBackend):
+    """Behaves like a model that has to cut every text."""
+
+    def would_truncate(self, text):
+        return True
