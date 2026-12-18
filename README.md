@@ -101,6 +101,7 @@ curl -X POST http://localhost:8000/v1/predict \
 | `GET /livez` | 200 while the process is alive (does not look at the models) |
 | `GET /readyz` | 200 when at least the fast mode is available, 503 otherwise; `GET /health` is the same (used by the Docker health check) |
 | `GET /metrics` | Prometheus metrics: requests, latency, predictions per class, confidence (never any text); keep it on an internal network |
+| `POST /v1/predict/file` | multipart upload: `file` (a `.csv` with a `text` column, or a `.txt` with one text per line; at most 1 MB and 500 rows), `mode`, and `?output=csv` to download the results. Rows are processed in chunks; nothing is stored or logged |
 | `GET /v1/model-info` | app version, git commit (`GIT_COMMIT`), start time, modes, labels, maximum length and, if `models/test_metrics.json` exists, the measured test results |
 
 Texts are limited to 2,000 characters (the models read at most 128 tokens). A text that has no content left after

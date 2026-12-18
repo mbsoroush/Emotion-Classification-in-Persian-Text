@@ -16,8 +16,9 @@ from .errors import register_error_handlers
 from .loader import load_default_predictor
 from .logging_config import configure_logging
 from .metrics import Metrics
-from .middleware import RequestContextMiddleware, known_paths
+from .middleware import RequestContextMiddleware, UploadLimitMiddleware, known_paths
 from .routers.api import router as api_router
+from .routers.files import router as files_router
 from .routers.health import router as health_router
 from .routers.metrics import router as metrics_router
 
@@ -81,8 +82,10 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
     app.include_router(health_router)
     app.include_router(metrics_router)
     app.include_router(api_router, prefix="/v1")
+    app.include_router(files_router, prefix="/v1")      # new in v1: no old-path alias
     app.include_router(api_router, deprecated=True)       # the same endpoints at the old paths, shown as deprecated
     register_error_handlers(app)
+    app.add_middleware(UploadLimitMiddleware, max_bytes=settings.upload_max_bytes)   # innermost of ours
     app.add_middleware(GZipMiddleware, minimum_size=1000)      # added first = inner
     app.add_middleware(RequestContextMiddleware, metrics=metrics,
                        known_paths=known_paths(app))           # added last = outermost: it sees every request

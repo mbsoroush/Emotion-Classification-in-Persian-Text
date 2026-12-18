@@ -5,3 +5,4 @@ numpy>=1.26
 pytest>=8
 pydantic-settings>=2.2
 prometheus-client>=0.20
+python-multipart>=0.0.9

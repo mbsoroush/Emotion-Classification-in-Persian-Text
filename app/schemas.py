@@ -99,3 +99,21 @@ class ErrorResponse(BaseModel):
         "fields": [{"where": "body.text", "message": "Value error, text must not be empty"}]}}]})
 
     error: ErrorDetail
+
+
+class FileRow(Prediction):
+    row: int = Field(description="CSV: the data row (the header is not counted). TXT: the line number.")
+
+
+class SkippedRow(BaseModel):
+    row: int
+    reason: Literal["empty", "too_long"] = Field(
+        description="empty = nothing left after cleaning (blank line, only a link ...); too_long = over the text limit")
+
+
+class FileResult(BaseModel):
+    mode: Mode
+    rows_read: int = Field(description="rows found in the file, including the skipped ones")
+    predictions: list[FileRow]
+    skipped: list[SkippedRow]
+    latency_ms: float

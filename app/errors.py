@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .batchfile import UploadError
 from .core import EmptyAfterPreprocessing, ModeNotAvailable
 from .logging_config import request_id_var
 
@@ -33,6 +34,10 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ModeNotAvailable)
     async def mode_not_available(request: Request, exc: ModeNotAvailable):
         return error_response(503, "mode_not_available", f"mode '{exc.args[0]}' is not available: its model is not loaded")
+
+    @app.exception_handler(UploadError)
+    async def upload_error(request: Request, exc: UploadError):
+        return error_response(exc.status, exc.code, exc.message)
 
     @app.exception_handler(EmptyAfterPreprocessing)
     async def empty_text(request: Request, exc: EmptyAfterPreprocessing):

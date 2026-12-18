@@ -94,3 +94,26 @@ class RequestContextMiddleware:
             if self.metrics is not None:
                 self.metrics.observe_request(scope["method"], route_label, status, seconds)
             request_id_var.reset(token)
+
+
+OVERHEAD = 16_000        # room for the multipart envelope around the file
+
+
+class UploadLimitMiddleware:
+    """Rejects a too big upload from its Content-Length header, before the body is read.
+
+    The endpoint checks the real size again after reading. A reverse proxy in front of the service
+    should have its own body-size limit as well.
+    """
+
+    def __init__(self, app: ASGIApp, max_bytes: int, path: str = "/v1/predict/file") -> None:
+        self.app, self.max_bytes, self.path = app, max_bytes, path
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] == "POST" and scope["path"] == self.path:
+            length = Headers(scope=scope).get("content-length", "")
+            if length.isdigit() and int(length) > self.max_bytes + OVERHEAD:
+                response = error_response(413, "file_too_large", f"the upload is bigger than {self.max_bytes} bytes")
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
