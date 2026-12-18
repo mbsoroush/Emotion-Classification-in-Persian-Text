@@ -64,7 +64,7 @@ docker compose up --build
 
 If port 8000 is already used on your machine, choose another one: `PORT=8010 docker compose up --build` (Docker) or `uvicorn app.main:app --port 8010` (without Docker); then open that port instead.
 
-Without Docker (Python 3.9 or newer; 3.11 is what the Docker image uses):
+Without Docker (Python 3.10 or newer; 3.11 is what the Docker image uses):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -154,7 +154,7 @@ notebooks/      the training and evaluation notebook
 
 ## Data and licenses
 
-* **Code**: GNU General Public License v3.0 (see `LICENSE`).
+* **Code**: GNU Affero General Public License v3.0 (see `LICENSE`).
 * **Data**: not included. The dataset was provided to the author by a third party; its original source and license are not
   documented here. Do not redistribute it without checking them.
 * **Pre-trained base models**: FaBERT (`sbunlp/fabert`), TookaBERT-Large (`PartAI/TookaBERT-Large`) and ParsBERT

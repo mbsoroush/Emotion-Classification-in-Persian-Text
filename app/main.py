@@ -55,7 +55,7 @@ def create_app(predictor: EmotionPredictor | None = None) -> FastAPI:
         summary="Seven-class emotion classification of short Persian texts.",
         description=DESCRIPTION, openapi_tags=TAGS,
         contact={"name": "mbsoroush", "url": "https://github.com/mbsoroush/Emotion-Classification-in-Persian-Text"},
-        license_info={"name": "GPL-3.0", "url": "https://www.gnu.org/licenses/gpl-3.0.html"})
+        license_info={"name": "AGPL-3.0", "url": "https://www.gnu.org/licenses/agpl-3.0.html"})
     app.state.metrics = metrics
     app.state.started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

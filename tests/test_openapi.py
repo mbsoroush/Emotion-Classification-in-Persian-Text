@@ -21,7 +21,7 @@ def test_docs_pages_load():
 
 def test_api_metadata_and_tags():
     schema = get_schema()
-    assert schema["info"]["license"]["name"] == "GPL-3.0" and "contact" in schema["info"]
+    assert schema["info"]["license"]["name"] == "AGPL-3.0" and "contact" in schema["info"]
     tags = {tag["name"]: tag.get("description") for tag in schema["tags"]}
     assert tags["prediction"] and tags["service"]
 
